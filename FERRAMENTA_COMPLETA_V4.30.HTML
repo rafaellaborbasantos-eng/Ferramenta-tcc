@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ferramenta de Classificação de Risco de Patologias em Estruturas de Concreto Armado</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+:root {
+  --azul-escuro:#0d3b66;
+  --azul:#2563eb;
+  --verde:#16a34a;
+  --cinza:#f8fafc;
+  --borda:#dbe2ea;
+  --texto:#1e293b;
+}
+body {
+  font-family:"Inter",sans-serif;
+  background:var(--cinza);
+  color:var(--texto);
+  margin:0;
+}
+header {
+  background: var(--azul-escuro);
+  color: white;
+  padding: 18px;
+  font-weight: 700;
+  font-size: 18px;
+  border-bottom: 4px solid var(--azul);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.header-left {
+  position: absolute;
+  left: 20px;
+  display: flex;
+  gap: 30px;
+  align-items: center;
+}
+
+.logo-ufpel {
+  height: 55px;
+  width: auto;
+}
+
+.logo-eng {
+  height: 50px;
+  width: auto;
+}
+.header-logo {
+  height: 40px;
+  width: auto;
+}
+
+#btnInfo {
+  position: absolute;
+  right: 25px;
+  background: none;
+  border: none;
+  color: white;
+  font-size: 22px;
+  cursor: pointer;
+}
+main {
+  max-width:950px;
+  margin:30px auto;
+  background:white;
+  padding:25px 35px;
+  border-radius:10px;
+  box-shadow:0 4px 12px rgba(0,0,0,0.08);
+}
+h2 {color:var(--azul-escuro);font-size:18px;margin-bottom:10px;}
+label {display:block;margin-top:8px;font-weight:500;}
+input[type="text"],input[type="number"],select{
+  width:100%;padding:10px;border:1px solid var(--borda);
+  border-radius:6px;font-size:14px;margin-top:4px;
+}
+fieldset{
+  border:1px solid var(--borda);
+  border-radius:8px;
+  padding:10px 20px;
+  margin-top:15px;
+  background:#f9fafb;
+}
+legend{font-weight:600;color:var(--azul-escuro);display:flex;align-items:center;gap:5px;}
+.tooltip {position:relative;display:inline-block;cursor:pointer;}
+.tooltip .tooltiptext {
+  visibility:hidden;width:240px;background-color:#1e293b;color:#fff;
+  text-align:left;border-radius:6px;padding:8px;position:absolute;z-index:1;
+  top:120%;left:50%;margin-left:-120px;opacity:0;transition:opacity 0.3s;font-size:12px;
+}
+.tooltip:hover .tooltiptext {visibility:visible;opacity:1;}
+button {
+  border:none;border-radius:6px;padding:10px 18px;font-weight:600;
+  color:white;cursor:pointer;transition:0.2s ease;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+}
+button i{font-size:14px;}
+#btnCalc{background:var(--azul-escuro);}
+#btnAdd{background:var(--verde);}
+#btnFinish{background:#0b7a2a;}
+#btnEnsaios{background:#1e3a8a;}
+#btnClear{background:#94a3b8;}
+#btnExportPDF{background:#b91c1c;}
+#btnExportPDF:hover{background:#991b1b;}
+#btncalcEnsaio { background:#6d28d9; }
+#btncalcEnsaio:hover { background:#5b21b6; }
+
+button:hover{transform:scale(1.03);opacity:0.9;}
+.flex-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:20px;}
+.resumo{
+  background:#f1f5f9;border-radius:8px;padding:12px 20px;margin-top:20px;font-size:14px;
+}
+.badge{
+  display:inline-block;padding:3px 8px;border-radius:8px;color:white;font-weight:600;font-size:12px;
+}
+.azul{background:#3b82f6;}
+.verde{background:#16a34a;}
+.amarelo{background:#facc15;color:#1e293b;}
+.vermelho{background:#ef4444;}
+.hide{display:none;}
+canvas{width:100%;max-height:340px;margin-top:25px;}
+.modal {
+  display:none;position:fixed;z-index:1000;padding-top:60px;
+  left:0;top:0;width:100%;height:100%;overflow:auto;
+  background-color:rgba(0,0,0,0.4);
+}
+.modal-content {
+  background-color:#fff;
+  margin:auto;
+  padding:20px;
+  border:1px solid #888;
+  width:85%;
+  border-radius:10px;
+  max-width:950px;
+  max-height:80vh;           /* altura máxima visível */
+  overflow-y:auto;           /* permite rolar dentro do modal */
+  scrollbar-width:thin;      /* rolagem discreta */
+  scrollbar-color:#888 #f1f1f1;
+}
+.close {color:#aaa;float:right;font-size:24px;font-weight:bold;cursor:pointer;}
+.close:hover {color:black;}
+table {width:100%;border-collapse:collapse;margin-top:10px;}
+th,td {border:1px solid #ddd;padding:8px;text-align:center;}
+th {background-color:#0d3b66;color:white;}
+.details {
+  background:#f1f5f9;border-radius:8px;padding:10px 15px;margin-top:10px;
+}
+details summary {
+  cursor:pointer;font-weight:600;color:var(--azul-escuro);
+  display:flex;align-items:center;gap:5px;
+}
+details summary:hover {text-decoration:underline;}
+.ref-tabela {font-size:12px;text-align:right;font-style:italic;margin-top:4px;}
+
+.bloco-card {
+  background:#f9fafc;
+  padding:16px;
+  border-radius:10px;
+  margin-top:20px;
+  box-shadow:0 0 6px rgba(0,0,0,0.05);
+}
+.resultado-card {
+  background:#fff;
+  padding:10px;
+  margin-top:10px;
+  border-left:4px solid #2196f3;
+  border-radius:6px;
+}
+/* Estilo personalizado do botão "Calcular Ensaio" */
+#calcEnsaio {
+  background-color: #d97706; /* Laranja */
+  color: #fff;
+}
+
+#calcEnsaio:hover {
+  background-color: #b45309; /* Laranja mais escuro */
+}
+#btnInserirEnsaio {
+  background: #2563eb; /* azul médio */
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 4px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#btnInserirEnsaio:hover {
+  background: #1d4ed8; /* azul mais escuro no hover */
+}
+
+
+
+</style>
+</head>
+
+<body>
+<header>
+    <div class="header-left">
+  <img src="https://i.postimg.cc/L4xszVPt/Escudo-Colorido-UFPEL-10042014.png" class="logo-ufpel" alt="Logo UFPel">
+  <img src="https://i.postimg.cc/wj7RtGbp/cropped-logoengcivil.jpg" class="logo-eng" alt="Logo Engenharia">
+</div>
+
+    <div class="header-title">
+        Ferramenta de Classificação de Risco de Patologias em Estruturas de Concreto Armado
+    </div>
+
+    <button id="btnInfo" title="Ver Fundamentação"><i class="fas fa-book"></i></button>
+</header>
+
+
+<main>
+<div id="blocoUsuario" style="max-width:600px;margin:30px auto;background:#fff;padding:25px;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,0.08);">
+<p id="mensagemInicial" style="margin-bottom: 15px; font-size: 16px; font-weight: bold; color: #0d3b66;">
+  Prezado(a) usuário(a),  insira seus dados para iniciar o uso da ferramenta:
+</p>
+  <h2 style="color:#0d3b66;">Identificação do Usuário</h2>
+
+  <label>Nome completo:</label>
+<input type="text" id="userNome" placeholder="Ex: Ana Silva" style="width: 300px; padding: 8px; font-size: 14px;">
+
+<label style="margin-top:10px;">E-mail:</label>
+<input type="email" id="userEmail" placeholder="Ex: ana@email.com" style="width: 300px; padding: 8px; font-size: 14px;">
+
+  <button id="btnStart" style="margin-top:15px;background:#2563eb;color:white;border:none;border-radius:6px;padding:10px 18px;font-weight:600;cursor:pointer;">
+    <i class="fas fa-play"></i> Iniciar Avaliação
+  </button>
+</div>
+<div id="blocoLocalVistoria" style="max-width:600px;margin:30px auto;background:#fff;padding:25px;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,0.08); display:none;">
+  <h2 style="color:#0d3b66;">Dados sobre o local da Vistoria</h2>
+
+  <label>Município:</label>
+  <input type="text" id="municipio" placeholder="Ex: Pelotas" style="width: 300px; padding: 8px; font-size: 14px;">
+
+  <label style="margin-top:10px;">Local (ex: Prédio da UFPel):</label>
+  <input type="text" id="localVistoria" placeholder="Ex: Campus Anglo" style="width: 300px; padding: 8px; font-size: 14px;">
+
+  <label style="margin-top:10px;">Endereço (opcional):</label>
+  <input type="text" id="endereco" placeholder="Ex: Rua Gomes Carneiro, nº 1" style="width: 300px; padding: 8px; font-size: 14px;">
+
+  <button id="btnAvancarPatologias" style="margin-top:15px;background:#10b981;color:white;border:none;border-radius:6px;padding:10px 18px;font-weight:600;cursor:pointer;">
+    <i class="fas fa-arrow-right"></i> Continuar para Patologias
+  </button>
+</div>
+
+<main id="conteudoFerramenta" style="display:none;">
+  <h2>1) Identificação</h2>
+  <div style="display:flex;gap:10px;">
+    <div style="flex:1;">
+      <label>Elemento estrutural</label>
+      <input type="text" id="elElemento" placeholder="Ex: Pilar P1, Viga V2">
+    </div>
+    <div style="flex:1;">
+      <label>Patologia</label>
+      <select id="elPatologia">
+        <option value="">Selecione...</option>
+        <option>Fissuração</option>
+        <option>Corrosão da Armadura</option>
+        <option>Umidade / Infiltração</option>
+        <option>Eflorescência</option>
+      </select>
+    </div>
+  </div>
+
+  <div id="blocoPerguntas" class="hide">
+    <h2>2) Perguntas (Sim/Não)</h2>
+
+    <fieldset>
+      <legend>Gravidade
+        <div class="tooltip"><i class="fas fa-question-circle"></i>
+          <span class="tooltiptext">Impacto sobre segurança e durabilidade da estrutura.</span>
+        </div>
+      </legend>
+      <div id="gQuestions"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Urgência
+        <div class="tooltip"><i class="fas fa-question-circle"></i>
+          <span class="tooltiptext">Relaciona-se à necessidade e ao prazo de intervenção.</span>
+        </div>
+      </legend>
+      <div id="uQuestions"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Tendência
+        <div class="tooltip"><i class="fas fa-question-circle"></i>
+          <span class="tooltiptext">Probabilidade de agravamento ou recorrência da patologia.</span>
+        </div>
+      </legend>
+      <div id="tQuestions"></div>
+    </fieldset>
+
+    <div id="resumoPatologia" class="resumo hide"></div>
+  </div>
+
+  <!-- 🔹 NOVO BLOCO DE ENSAIOS -->
+  <div id="blocoEnsaios" class="hide bloco-card">
+    <h3><i class="fas fa-flask"></i> Ensaios Não Destrutivos</h3>
+    <p>Selecione o tipo de ensaio e insira os valores obtidos:</p>
+
+    <label for="tipoEnsaio">Tipo de Ensaio:</label>
+    <select id="tipoEnsaio">
+      <option value="">Selecione...</option>
+      <option value="ultrassom">Velocidade de propagação de ondas ultrassônicas (VPU)</option>
+      <option value="carbonatacao">Carbonatação (Profundidade × Cobrimento)</option>
+    </select>
+<label for="localEnsaio">Elemento Estrutural:</label>
+<input type="text" id="localEnsaio" placeholder="Ex: Viga V1"><br><br>
+
+    <div id="camposEnsaio"></div>
+    <div id="resultadoEnsaio" class="hide resultado-card"></div>
+<!-- 🔹 Botão novo para inserir e limpar -->
+  <button id="btnInserirEnsaio" class="btn-secundario">
+    <i class="fas fa-plus-circle"></i> Inserir ensaio
+  </button>
+</div>
+
+
+  <div class="flex-btns">
+    <button id="btnClear"><i class="fas fa-eraser"></i> Limpar</button>
+    <button id="btnCalc"><i class="fas fa-calculator"></i> Calcular</button>
+    <button id="btnAdd"><i class="fas fa-plus-circle"></i> Inserir nova patologia</button>
+    <button id="btnEnsaios"><i class="fas fa-vial"></i> Inserir ensaio</button>
+    <button id="btnFinish"><i class="fas fa-check"></i> Finalizar diagnóstico</button>
+  </div>
+
+  <div id="resultadoFinal" class="hide">
+    <h2>📊 Resultado Final e Priorização</h2>
+    <div id="tabelaResultados"></div>
+    <canvas id="gutChart"></canvas>
+    <div class="flex-btns">
+      <button id="btnExportPDF"><i class="fas fa-file-pdf"></i> Baixar Relatório (PDF)</button>
+    </div>
+
+
+  </div>
+</main>
+<!-- Modal de Fundamentação -->
+<div id="modalFund" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+<h2>📘 Apresentação da Ferramenta</h2>
+    <p>
+Esta ferramenta foi desenvolvida por Rafaella Borba dos Santos no Trabalho de Conclusão de Curso em Engenharia Civil pela Universidade Federal de Pelotas (UFPel). Seu objetivo é auxiliar profissionais e estudantes na realização de inspeções prediais, contribuindo para a classificação de risco e priorização de manifestações patológicas em estruturas de concreto armado. A proposta visa oferecer suporte técnico à avaliação de risco, promovendo eficiência e confiabilidade nos processos de diagnóstico e tomada de decisão em manutenção.
+    </p>
+    <h2>🔎Fundamentação da Ferramenta</h2>
+    <p>
+      A inspeção predial é um procedimento que visa analisar, de forma sistemática e majoritariamente sensorial (no momento da vistoria), as condições técnicas, de uso, operação, manutenção e funcionalidade da edificação, bem como de seus sistemas e subsistemas construtivos, levando em conta as necessidades e expectativas dos usuários. Essa análise tem como objetivo verificar se a edificação está apta a cumprir suas funções conforme os requisitos estabelecidos, registrando eventuais anomalias, deficiências de manutenção, inadequações de uso e operação, além de manifestações patológicas observadas nos diferentes elementos que compõem a construção, conforme orienta a NBR 16747 (ABNT, 2020).
+    </p>
+
+    <details>
+      <summary><i class="fas fa-table"></i> Exibir Referências de Avaliação</summary>
+      <div class="details">
+        <h3>GRAVIDADE</h3>
+        <table>
+          <tr><th>Grau</th><th>Descrição Geral</th><th>Nota</th></tr>
+          <tr><td>Total</td><td>Risco crítico com ameaça à vida, estrutura, meio ambiente e alto prejuízo financeiro</td><td>5</td></tr>
+          <tr><td>Alto</td><td>Risco moderado com danos reversíveis à saúde, meio ambiente e estrutura; impacto parcial na funcionalidade e alto prejuízo financeiro</td><td>4</td></tr>
+          <tr><td>Médio</td><td>Risco leve a moderado com impactos na saúde, funcionalidade e meio ambiente; danos recuperáveis e prejuízo financeiro médio</td><td>3</td></tr>
+          <tr><td>Baixo</td><td>Risco baixo, com incômodos estéticos ou funcionais mínimos; danos reparáveis e baixo impacto financeiro</td><td>2</td></tr>
+          <tr><td>Nenhum</td><td>Sem risco significativo; apenas desgaste patrimonial mínimo e substituições pontuais, sem impacto no valor imobiliário</td><td>1</td></tr>
+        </table>
+        <div class="ref-tabela">Fonte: Adaptado de Verzola, Marchiori e Aragon (2014)</div>
+
+        <h3>URGÊNCIA</h3>
+        <table>
+          <tr><th>Grau</th><th>Descrição Geral</th><th>Nota</th></tr>
+          <tr><td>Total</td><td>Incidente ativo com necessidade de intervenção imediata e possível interdição do imóvel; sem prazo para ação corretiva</td><td>5</td></tr>
+          <tr><td>Alto</td><td>Incidente iminente exigindo intervenção urgente; ação corretiva imediata necessária</td><td>4</td></tr>
+          <tr><td>Médio</td><td>Incidente previsto em curto prazo com necessidade de intervenção o mais cedo possível</td><td>3</td></tr>
+          <tr><td>Baixo</td><td>Indício de incidente futuro com necessidade de intervenção programada; ação corretiva pode aguardar</td><td>2</td></tr>
+          <tr><td>Nenhum</td><td>Incidente sem previsão; exige monitoramento e manutenção programada, sem necessidade de ação imediata</td><td>1</td></tr>
+        </table>
+        <div class="ref-tabela">Fonte: Adaptado de Verzola, Marchiori e Aragon (2014)</div>
+
+        <h3>TENDÊNCIA</h3>
+        <table>
+          <tr><th>Grau</th><th>Descrição Geral</th><th>Nota</th></tr>
+          <tr><td>Total</td><td>Progressão acelerada e agravamento iminente, com possibilidade de piora súbita e inesperada</td><td>5</td></tr>
+          <tr><td>Alto</td><td>Progressão em curto prazo, com agravamento esperado em breve</td><td>4</td></tr>
+          <tr><td>Médio</td><td>Progressão esperada em médio prazo, com tendência de agravamento gradual</td><td>3</td></tr>
+          <tr><td>Baixo</td><td>Progressão provável em longo prazo, com agravamento lento e gradual</td><td>2</td></tr>
+          <tr><td>Nenhum</td><td>Situação estabilizada, sem progressão ou agravamento esperado</td><td>1</td></tr>
+        </table>
+        <div class="ref-tabela">Fonte: Adaptado de Verzola, Marchiori e Aragon (2014)</div>
+
+        <h3>CLASSIFICAÇÃO DE RISCO – ÍNDICE GUT</h3>
+        <table>
+          <tr><th>Faixa GUT</th><th>Classificação de Risco</th></tr>
+          <tr><td>1 – 25</td><td>Nenhum</td></tr>
+          <tr><td>26 – 50</td><td>Baixo</td></tr>
+          <tr><td>51 – 75</td><td>Médio</td></tr>
+          <tr><td>76 – 100</td><td>Alto</td></tr>
+          <tr><td>101 – 125</td><td>Total</td></tr>
+        </table>
+        <div class="ref-tabela">Fonte: Elaborada pela autora(2025)</div>
+
+      </div>
+    </details>
+  </div>
+</div>
+<script>
+/* ---------------------------- Perguntas por Patologia ---------------------------- */
+const perguntas = {
+  "Fissuração": {
+    gravidade: [
+      "A fissura compromete a integridade estrutural do elemento?",
+      "A fissura possui abertura superior a 0,3 mm (NBR 6118)?",
+      "A fissura atravessa toda a seção do concreto?",
+      "Há deslocamento relativo entre as bordas da fissura?"
+    ],
+    urgencia: [
+      "A fissura está aumentando visivelmente em curto período?",
+      "Ocorre em região de esforço concentrado (apoio, consolo, nó estrutural)?",
+      "Há indícios de infiltração ou corrosão associados à fissura?",
+      "Há risco de ingresso de água/umidade através da fissura?"
+    ],
+    tendencia: [
+      "O elemento sofre sobrecarga, recalque ou movimentação estrutural?",
+      "O padrão das fissuras indica evolução progressiva no tempo?",
+      "Há histórico de reaparecimento após reparos anteriores?",
+      "Há variação térmica/higroscópica significativa (exposição direta)?"
+    ]
+  },
+
+  "Corrosão da Armadura": {
+    gravidade: [
+      "A armadura está exposta ou com perda de seção metálica?",
+      "Há destacamento/delaminação relevante do cobrimento?",
+      "Há comprometimento da aderência aço–concreto?",
+      "Existem fissuras longitudinais sobre a linha da armadura?"
+    ],
+    urgencia: [
+      "Há progressão rápida de manchas de ferrugem nos últimos meses?",
+      "A corrosão ocorre em múltiplos pontos do mesmo elemento?",
+      "Há risco de queda de fragmentos de concreto?",
+      "O elemento está sobre circulação de pessoas/veículos (risco ao uso)?"
+    ],
+    tendencia: [
+      "Há presença contínua de agentes agressivos (CO₂, cloretos)?",
+      "O ambiente é marinho/industrial/úmido sem proteção superficial?",
+      "Já houve intervenção e a corrosão reapareceu?",
+      "Há carbonatação avançada (profundidade > cobrimento) ou cloretos medidos?"
+    ]
+  },
+
+  "Umidade / Infiltração": {
+    gravidade: [
+      "A umidade atinge partes estruturais do elemento?",
+      "Há destacamentos, mofo ou manchas significativas?",
+      "A umidade está provocando corrosão das armaduras?",
+      "Há saturação permanente do concreto (sem secagem)?"
+    ],
+    urgencia: [
+      "O ponto de umidade está ativo mesmo em tempo seco?",
+      "A fonte aparenta ser reservatório, cobertura ou tubulação danificada?",
+      "O dano/área molhada aumentou recentemente?",
+      "Há elementos sensíveis afetados (ex.: painéis/quadro elétrico)?"
+    ],
+    tendencia: [
+      "O sistema de impermeabilização é antigo ou inexistente?",
+      "A fonte (vazamento/drenagem) ainda não foi solucionada?",
+      "A infiltração reapareceu após reparos anteriores?",
+      "Há falhas recorrentes de manutenção/limpeza de calhas e drenos?"
+    ]
+  },
+
+  "Eflorescência": {
+    gravidade: [
+      "Há perda de material superficial por lixiviação?",
+      "Ocorre em área estrutural exposta à umidade constante?",
+      "As manchas indicam deterioração do concreto/argamassa?",
+      "Há associação com destacamento ou redução de resistência superficial?"
+    ],
+    urgencia: [
+      "As manchas afetam estética/uso em áreas aparentes?",
+      "A eflorescência aumentou nos últimos meses?",
+      "Há acúmulo de sais em locais de difícil limpeza/acesso?",
+      "Compromete o uso imediato do ambiente (escorregamento/sujeira)?"
+    ],
+    tendencia: [
+      "A fonte de umidade segue ativa (sem correção)?",
+      "Há reaparecimento após limpeza/pintura anteriores?",
+      "Existe histórico de recorrência em pontos similares?",
+      "A fonte de sais/umidade é permanente (solo, lavagem, maritimidade)?"
+    ]
+  }
+};
+
+let banco = [];
+let ensaios = [];
+let chart;
+
+/* --------------------------- Mostrar perguntas ao selecionar patologia --------------------------- */
+document.getElementById("elPatologia").addEventListener("change", () => {
+  const pat = document.getElementById("elPatologia").value;
+  const g = document.getElementById("gQuestions"),
+        u = document.getElementById("uQuestions"),
+        t = document.getElementById("tQuestions");
+  
+  if (!pat) return document.getElementById("blocoPerguntas").classList.add("hide");
+  
+  document.getElementById("blocoPerguntas").classList.remove("hide");
+  g.innerHTML = u.innerHTML = t.innerHTML = "";
+
+  const set = perguntas[pat];
+  set.gravidade.forEach(q => g.innerHTML += `<label><input type="checkbox" class="g"> ${q}</label>`);
+  set.urgencia.forEach(q => u.innerHTML += `<label><input type="checkbox" class="u"> ${q}</label>`);
+  set.tendencia.forEach(q => t.innerHTML += `<label><input type="checkbox" class="t"> ${q}</label>`);
+});
+
+
+/* ------------------------------- Converter respostas em notas ------------------------------- */
+function calcNota(cls, total) {
+  const sim = document.querySelectorAll("." + cls + ":checked").length;
+  const nota = Math.min(5, Math.max(1, sim + 1));
+
+  const rotulos = {1:"Nenhum",2:"Baixo",3:"Médio",4:"Alto",5:"Total"};
+  const classes = {1:"",2:"verde",3:"azul",4:"amarelo",5:"vermelho"};
+
+  return { nota, rotulo: rotulos[nota], classe: classes[nota] };
+}
+
+/* --------------------------- Classificação GUT --------------------------- */
+function classificarGUT(valor) {
+  if (valor <= 25) return { texto: "Nenhum", cor: "#94a3b8" };
+  if (valor <= 50) return { texto: "Baixo", cor: "#16a34a" };
+  if (valor <= 75) return { texto: "Médio", cor: "#3b82f6" };
+  if (valor <= 100) return { texto: "Alto", cor: "#facc15" };
+  return { texto: "Total", cor: "#ef4444" };
+}
+
+/* -------------------------------- Cálculo GUT -------------------------------- */
+document.getElementById("btnCalc").addEventListener("click", () => {
+  const elem = document.getElementById("elElemento").value.trim();
+  const pat = document.getElementById("elPatologia").value;
+  if (!elem || !pat) return alert("Informe o elemento e a patologia.");
+
+  const total = perguntas[pat].length;
+  const G = calcNota("g", total),
+        U = calcNota("u", total),
+        T = calcNota("t", total);
+
+  const gut = G.nota * U.nota * T.nota;
+  const classificacao = classificarGUT(gut);
+
+  document.getElementById("resumoPatologia").innerHTML = `
+    <b>${elem}</b> – ${pat}<br>
+    Gravidade: <span class="badge ${G.classe}">${G.nota} (${G.rotulo})</span><br>
+    Urgência: <span class="badge ${U.classe}">${U.nota} (${U.rotulo})</span><br>
+    Tendência: <span class="badge ${T.classe}">${T.nota} (${T.rotulo})</span><br><br>
+    <b>Índice GUT:</b> ${gut} – <span style="color:${classificacao.cor};font-weight:600;">${classificacao.texto}</span>
+  `;
+  document.getElementById("resumoPatologia").classList.remove("hide");
+
+  banco.push({ elem, pat, gut, cor: classificacao.cor, label: classificacao.texto });
+});
+
+/* --------------------------- Botão Limpar --------------------------- */
+document.getElementById("btnClear").addEventListener("click", () => {
+  const reiniciar = confirm("Deseja reiniciar o uso da ferramenta? Isso apagará todos os dados preenchidos.");
+
+  if (reiniciar) {
+    location.reload(); // 🔄 reinicia a página como se fosse um F5
+  } else {
+
+  // Limpa todos os checkboxes
+  document.querySelectorAll("input[type='checkbox']").forEach(c => c.checked = false);
+
+  // Limpa campos de texto e selects
+  document.getElementById("elElemento").value = "";
+  document.getElementById("elPatologia").value = "";
+
+  // Esconde blocos e resumos
+  document.getElementById("blocoPerguntas").classList.add("hide");
+  document.getElementById("resumoPatologia").classList.add("hide");
+  document.getElementById("resultadoEnsaio")?.classList.add("hide");
+  document.getElementById("blocoEnsaios")?.classList.add("hide");
+
+  // Limpa campos de ensaio, se existirem
+  const campos = document.getElementById("camposEnsaio");
+  if (campos) campos.innerHTML = "";
+
+  // Mantém os dados já calculados no banco (não zera o histórico)
+  alert("Campos limpos para novo preenchimento.");
+
+}
+});
+
+/* --------------------------- Inserir nova patologia --------------------------- */
+document.getElementById("btnAdd").addEventListener("click", () => {
+  document.getElementById("elElemento").value = "";
+  document.getElementById("elPatologia").value = "";
+  document.getElementById("gQuestions").innerHTML = "";
+  document.getElementById("uQuestions").innerHTML = "";
+  document.getElementById("tQuestions").innerHTML = "";
+  document.getElementById("resumoPatologia").classList.add("hide");
+  document.getElementById("blocoEnsaios").classList.add("hide");
+});
+
+/* --------------------------- ENSAIOS --------------------------- */
+document.getElementById("btnEnsaios").addEventListener("click", () => {
+  document.getElementById("blocoEnsaios").classList.toggle("hide");
+  document.getElementById("blocoPerguntas").classList.add("hide");
+});
+
+
+document.getElementById("tipoEnsaio").addEventListener("change", () => {
+  const tipo = document.getElementById("tipoEnsaio").value;
+  const campos = document.getElementById("camposEnsaio");
+  const resultado = document.getElementById("resultadoEnsaio");
+  campos.innerHTML = "";
+  resultado.classList.add("hide");
+
+  if (tipo === "ultrassom") {
+    campos.innerHTML = `
+      <label>Velocidade de propagação da onda (m/s)</label>
+      <input type="number" id="vpu" placeholder="Ex: 4200">
+      <button id="calcEnsaio" class="btn-primario"><i class="fas fa-calculator"></i> Calcular Ensaio</button>
+    `;
+  } else if (tipo === "carbonatacao") {
+    campos.innerHTML = `
+      <label>Profundidade da carbonatação (mm)</label>
+      <input type="number" id="profCarb" placeholder="Ex: 25">
+      <label>Cobrimento nominal (mm)</label>
+      <input type="number" id="cobertura" placeholder="Ex: 30">
+      <button id="calcEnsaio" class="btn-primario"><i class="fas fa-calculator"></i> Calcular Ensaio</button>
+    `;
+  }
+
+  const btnCalc = document.getElementById("calcEnsaio");
+  if (btnCalc) btnCalc.addEventListener("click", calcularEnsaio);
+});
+
+function calcularEnsaio() {
+  const tipo = document.getElementById("tipoEnsaio").value;
+  const local = document.getElementById("localEnsaio").value;
+  const resultado = document.getElementById("resultadoEnsaio");
+  resultado.classList.remove("hide");
+
+  if (!local) return alert("Informe o local do ensaio (ex: Viga V1).");
+
+  if (tipo === "ultrassom") {
+    const vpu = parseFloat(document.getElementById("vpu").value);
+    if (!vpu) return alert("Informe a velocidade do pulso ultrassônico.");
+    let qualidade = "";
+    if (vpu > 4500) qualidade = "Excelente";
+    else if (vpu >= 3500) qualidade = "Boa";
+    else if (vpu >= 3000) qualidade = "Regular";
+    else if (vpu >= 2000) qualidade = "Ruim";
+    else qualidade = "Péssima";
+
+    resultado.innerHTML = `
+      <b>Resultado do Ensaio de Velocidade de propagação de onda Ultrassônica (VPU) :</b><br>
+      Elemento Estrutural: ${local}<br>
+      Velocidade: ${vpu} m/s – Qualidade: <b>${qualidade}</b><br>
+      <small>(Classificação conforme Whitehurst, 1951)</small>
+    `;
+
+    ensaios.push({
+      elemento: local,
+      tipo: "Velocidade de propagação de onda Ultrassônica (VPU)",
+      resultado: `${vpu} m/s (${qualidade})`
+    });
+  } // <-- fecha corretamente aqui
+
+  else if (tipo === "carbonatacao") {
+    const prof = parseFloat(document.getElementById("profCarb").value);
+    const cob = parseFloat(document.getElementById("cobertura").value);
+    if (!prof || !cob) return alert("Preencha ambos os campos.");
+
+    const risco = prof > cob
+      ? "<span style='color:red;'>⚠️ Risco de corrosão: frente de carbonatação atingiu a armadura.</span>"
+      : "<span style='color:green;'>✅ Situação estável: frente de carbonatação não atingiu a armadura.</span>";
+
+    resultado.innerHTML = `
+      <b>Resultado do Ensaio de Carbonatação:</b><br>
+      Profundidade: ${prof} mm<br>Cobrimento: ${cob} mm<br>${risco}
+    `;
+
+    ensaios.push({
+      elemento: local,
+      tipo: "Carbonatação",
+      resultado: `prof ${prof} mm / cob ${cob} mm (${risco.replace(/<[^>]+>/g, '')})`
+    });
+  }
+}
+
+document.getElementById("btnInserirEnsaio").addEventListener("click", () => {
+  document.getElementById("localEnsaio").value = "";
+  document.getElementById("tipoEnsaio").value = "";
+  document.getElementById("camposEnsaio").innerHTML = "";
+  document.getElementById("resultadoEnsaio").classList.add("hide");
+});
+
+
+
+/* --------------------------- Finalizar diagnóstico --------------------------- */
+document.getElementById("btnFinish").addEventListener("click", () => {
+  if (!banco.length && !ensaios.length) return alert("Nenhuma informação registrada.");
+
+  document.getElementById("resultadoFinal").classList.remove("hide");
+  const ordenado = banco.sort((a, b) => b.gut - a.gut);
+  let i = 0;
+  let tabela = ordenado.map(b => `
+    <tr>
+      <td>${++i}º</td><td>${b.elem}</td><td>${b.pat}</td>
+      <td style="color:${b.cor}">${b.gut}</td><td>${b.label}</td>
+    </tr>`).join("");
+
+ let tabelaEnsaios = "";
+if (ensaios.length > 0) {
+  tabelaEnsaios = `
+    <h4>Ensaios</h4>
+    <table>
+      <tr><th>Elemento estrutural</th><th>Tipo de Ensaio</th><th colspan="2">Resultado (Velocidade x Qualidade)
+</th></tr>
+      ${ensaios.map(e => `
+        <tr>
+          <td>${e.elemento}</td>
+          <td>${e.tipo}</td>
+          <td colspan="2">${e.resultado}</td>
+        </tr>`).join("")}
+    </table>
+  `;
+}
+
+
+  document.getElementById("tabelaResultados").innerHTML = `
+    <table>
+      <tr><th>Ordem</th><th>Elemento</th><th>Patologia</th><th>Índice GUT</th><th>Classificação de Risco</th></tr>
+      ${tabela}
+    </table>
+${tabelaEnsaios}
+`;
+
+  gerarGrafico(ordenado);
+});
+
+/* --------------------------- Gráfico --------------------------- */
+function gerarGrafico(arr) {
+  const ctx = document.getElementById("gutChart");
+  if (chart) chart.destroy();
+  chart = new Chart(ctx, {
+    type: "bar",
+    data: {
+      labels: arr.map(b => b.elem + " – " + b.pat),
+      datasets: [{ data: arr.map(b => b.gut), backgroundColor: arr.map(b => b.cor), barThickness: 18 }]
+    },
+    options: {
+      indexAxis: "y",
+      scales: { x: { beginAtZero: true, max: 125 } },
+      plugins: { legend: { display: false } }
+    }
+  });
+}
+
+/* --------------------------- PDF Relatório com gráfico e ensaios --------------------------- */
+document.getElementById("btnExportPDF").addEventListener("click", async () => {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  const data = new Date().toLocaleDateString("pt-BR");
+const municipio = document.getElementById("municipio").value.trim();
+const localVistoria = document.getElementById("localVistoria").value.trim();
+const endereco = document.getElementById("endereco").value.trim();
+
+ // 🔹 Carregar escudo da UFPel
+  const escudoUFPEL = await new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.src = "https://i.postimg.cc/L4xszVPt/Escudo-Colorido-UFPEL-10042014.png";
+    img.onload = () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = img.width;
+      canvas.height = img.height;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0);
+      resolve(canvas.toDataURL("image/png"));
+    };
+    img.onerror = () => reject("Erro ao carregar escudo UFPel.");
+  });
+
+  // 🔹 Carregar logo da Engenharia Civil
+  const logoEngCivil = await new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.src = "https://i.postimg.cc/wj7RtGbp/cropped-logoengcivil.jpg";
+    img.onload = () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = img.width;
+      canvas.height = img.height;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0);
+      resolve(canvas.toDataURL("image/png"));
+    };
+    img.onerror = () => reject("Erro ao carregar logo Engenharia.");
+  });
+
+  // 🔹 Inserir imagens no PDF
+  doc.addImage(escudoUFPEL, "PNG", 10, 10, 20, 20);     // canto superior esquerdo
+  doc.addImage(logoEngCivil, "PNG", 160, 8, 40 , 25);   // canto superior direito
+
+
+
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(14);
+  doc.text("Universidade Federal de Pelotas – Curso de Engenharia Civil", 105, 35, { align: "center" });
+  doc.setFontSize(14);
+  doc.text("Ferramenta de Classificação de Risco de Patologias em Estruturas de Concreto Armado", 105, 45, { align: "center" });
+  doc.text("Relatório Técnico de Avaliação", 105, 55,{ align: "center" } );
+  doc.setFontSize(12);
+  doc.text("Dados do usuário:", 10, 65 );
+  doc.setFont("helvetica", "normal");
+  doc.text(`Usuário: ${nomeUsuario}`, 10, 70);
+  doc.text(`E-mail: ${emailUsuario}`, 10, 75);
+  doc.setFont("helvetica", "bold");
+  doc.text("Dados da vistoria:", 10, 80);
+  doc.setFont("helvetica", "normal");
+  doc.text(`Data: ${data}`, 10, 85);
+  doc.text(`Município: ${municipio}`, 10, 90);
+  doc.text(`Local da Vistoria: ${localVistoria}`, 10, 95);
+if (endereco) {
+  doc.text(`Endereço: ${endereco}`, 10, 100);
+}
+
+
+  let y = 110;
+  doc.text("Resultados GUT (Ordenados por Prioridade):", 10, y);
+
+  const tabelaDiv = document.getElementById("tabelaResultados");
+  const canvasTabela = await html2canvas(tabelaDiv, {
+    scale: 2,
+    backgroundColor: "#ffffff"
+  });
+
+  const imgTabela = canvasTabela.toDataURL("image/png");
+  const imgProps = doc.getImageProperties(imgTabela);
+  const pdfWidth = 190;
+  const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
+
+  y += 10;
+  doc.addImage(imgTabela, "PNG", 10, y, pdfWidth, pdfHeight);
+  y += pdfHeight + 10;
+
+  const canvas = document.getElementById("gutChart");
+  const imgChart = canvas.toDataURL("image/png");
+  doc.addImage(imgChart, "PNG", 10, y, 180, 90);
+  y += 100;
+ //🔸 Verifica se há espaço suficiente para o rodapé
+if (y + 30 > 290) {
+  doc.addPage();
+  y = 20; // reinicia a posição vertical na nova página
+}
+  doc.text("__________________________________________", 10, y);
+  y += 10;
+  doc.setFont("helvetica", "italic");
+  doc.setFontSize(8);
+  doc.text("Relatório gerado automaticamente pela Ferramenta de Classificação de Risco de Patologias em Estruturas de Concreto Armado ", 10, y);
+  doc.text("Desenvolvido por Rafaella Borba – Curso de Engenharia Civil UFPel*", 10, y + 10);
+  doc.setFontSize(6);
+  doc.text("*A correta inserção e interpretação dos dados gerados pela ferramenta é de responsabilidade do usuário", 10, y + 20);
+
+  doc.save(`Relatorio_GUT_UFPEL_${nomeUsuario}.pdf`);
+
+});
+
+/* --------------------------- Modal Fundamentação (funciona sempre) --------------------------- */
+document.addEventListener("DOMContentLoaded", () => {
+  const modal = document.getElementById("modalFund");
+  const btnInfo = document.getElementById("btnInfo");
+  const closeBtn = modal.querySelector(".close");
+
+  function abrirFund() {
+    modal.style.display = "block";
+  }
+
+  function fecharFund() {
+    modal.style.display = "none";
+  }
+
+  if (btnInfo) btnInfo.addEventListener("click", abrirFund);
+  if (closeBtn) closeBtn.addEventListener("click", fecharFund);
+
+  window.addEventListener("click", (e) => {
+    if (e.target === modal) fecharFund();
+  });
+});
+// ======================== TELA DE IDENTIFICAÇÃO ===========================
+
+let nomeUsuario = "";
+let emailUsuario = "";
+
+document.getElementById("btnStart").addEventListener("click", () => {
+  nomeUsuario = document.getElementById("userNome").value.trim();
+  emailUsuario = document.getElementById("userEmail").value.trim();
+
+  if (!nomeUsuario || !emailUsuario) {
+    alert("Por favor, preencha nome e e-mail para continuar.");
+    return;
+  }
+
+document.getElementById("blocoUsuario").style.display = "none";
+document.getElementById("mensagemInicial").style.display = "none";
+document.getElementById("blocoLocalVistoria").style.display = "block";
+
+  // Exibir mensagem de boas-vindas no topo da ferramenta
+  const welcome = document.createElement("div");
+  welcome.style.marginBottom = "15px";
+  welcome.style.fontWeight = "600";
+  welcome.style.fontSize = "15px";
+  welcome.style.color = "#0d3b66";
+  welcome.innerHTML = `Olá, <b>${nomeUsuario}</b>! Bem-vindo(a) à ferramenta de classificação de risco de patologias em estruturas de concreto armado.`;
+  document.querySelector("main").prepend(welcome);
+ });
+document.getElementById("btnAvancarPatologias").addEventListener("click", () => {
+  const municipio = document.getElementById("municipio").value.trim();
+  const localVistoria = document.getElementById("localVistoria").value.trim();
+
+  if (!municipio || !localVistoria) {
+    alert("Por favor, preencha o município e o local da vistoria.");
+    return;
+  }
+
+  document.getElementById("blocoLocalVistoria").style.display = "none";
+  document.getElementById("conteudoFerramenta").style.display = "block";
+});
+
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</body>
+</html>
